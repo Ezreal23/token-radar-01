@@ -172,6 +172,7 @@ export interface RadarData {
   model: ModelConstants;
   model_version: string;
   comparables: Comparables;
+  watchlist_slugs: string[];
   watchlist_size: number;
   board_size: number;
   early_size: number;
@@ -459,6 +460,45 @@ function actionFor(p: SnapshotProtocol, capital: number, chain: string): string 
   return `Deposit $${capital} of USDC into ${name} on ${chain} and keep the position open for the whole season.`;
 }
 
+/** The category's weekly action: what counts as fresh activity for this kind of protocol. */
+function weeklyActionFor(p: SnapshotProtocol, chain: string): string {
+  const c = (p.category ?? '').toLowerCase();
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) {
+    return `Repay $10 of the borrow and borrow it again, so the position shows fresh activity each week.`;
+  }
+  if (c.includes('dex') || c.includes('leveraged farm')) {
+    return `Swap $10 through the pool twice a week, in separate transactions a few days apart.`;
+  }
+  if (c.includes('yield aggregator') || c.includes('yield') || c.includes('curator') || c.includes('allocator')) {
+    return `Claim the vault's yield, or top the position up by $10, once a week.`;
+  }
+  if (c.includes('bridge') || c.includes('cross chain')) {
+    return `Use the bridged funds in one app on ${chain} each week, instead of bridging straight back.`;
+  }
+  if (c.includes('restak') || c.includes('staking')) {
+    return `Check the staking rewards once a week and restake them while the position is open.`;
+  }
+  if (c.includes('perpetual') || c.includes('derivative') || c.includes('basis trading')) {
+    return `Open and close one small hedged position each week, and never leave a large position open.`;
+  }
+  if (c.includes('prediction')) {
+    return `Settle one market position each week and place one more the next week.`;
+  }
+  if (c.includes('stable')) {
+    return `Move $10 in and out of the savings position once a week, so the balance is never still.`;
+  }
+  if (c.includes('rwa')) {
+    return `Claim the yield that accrued on the asset once a week, and hold the rest.`;
+  }
+  if (c.includes('insurance')) {
+    return `Open the protocol's app once a week and confirm the policy is still active.`;
+  }
+  if (c.includes('privacy') || c.includes('mixer')) {
+    return `Make one small deposit each week rather than a single large one.`;
+  }
+  return `Do one qualifying action each week on ${chain}, such as a deposit, a borrow, a swap or a vote, and never let two weeks pass with no activity.`;
+}
+
 /**
  * A protocol's farm plan: seven steps, each an action with a cost and a time. The plan is derived
  * from the protocol's own record (category, chains, TVL, age), never from a hand-written list of
@@ -482,7 +522,7 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
       time: '15 minutes to set up',
     },
     {
-      text: `Do one qualifying action each week on ${chain}, such as a deposit, a borrow, a swap or a vote, and never let two weeks pass with no activity.`,
+      text: weeklyActionFor(p, chain),
       cost: 'about $2 of gas a week',
       time: '10 minutes a week',
     },
@@ -560,6 +600,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
     model,
     model_version: MODEL_VERSION,
     comparables,
+    watchlist_slugs: [...snapshot.watchlist],
     watchlist_size: snapshot.watchlist.length,
     board_size: board.length,
     early_size: early,
