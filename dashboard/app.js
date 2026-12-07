@@ -89,6 +89,21 @@
     if (c.indexOf('privacy') >= 0 || c.indexOf('mixer') >= 0) return 'Deposit $' + capital + ' through ' + name + ' on ' + chain + ' in two separate transactions a week apart, then withdraw once.';
     return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open for the whole season.';
   }
+  function weeklyActionFor(p, chain) {
+    var c = (p.category || '').toLowerCase();
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Repay $10 of the borrow and borrow it again, so the position shows fresh activity each week.';
+    if (c.indexOf('dex') >= 0 || c.indexOf('leveraged farm') >= 0) return 'Swap $10 through the pool twice a week, in separate transactions a few days apart.';
+    if (c.indexOf('yield aggregator') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return "Claim the vault's yield, or top the position up by $10, once a week.";
+    if (c.indexOf('bridge') >= 0 || c.indexOf('cross chain') >= 0) return 'Use the bridged funds in one app on ' + chain + ' each week, instead of bridging straight back.';
+    if (c.indexOf('restak') >= 0 || c.indexOf('staking') >= 0) return 'Check the staking rewards once a week and restake them while the position is open.';
+    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0 || c.indexOf('basis trading') >= 0) return 'Open and close one small hedged position each week, and never leave a large position open.';
+    if (c.indexOf('prediction') >= 0) return 'Settle one market position each week and place one more the next week.';
+    if (c.indexOf('stable') >= 0) return 'Move $10 in and out of the savings position once a week, so the balance is never still.';
+    if (c.indexOf('rwa') >= 0) return 'Claim the yield that accrued on the asset once a week, and hold the rest.';
+    if (c.indexOf('insurance') >= 0) return "Open the protocol's app once a week and confirm the policy is still active.";
+    if (c.indexOf('privacy') >= 0 || c.indexOf('mixer') >= 0) return 'Make one small deposit each week rather than a single large one.';
+    return 'Do one qualifying action each week on ' + chain + ', such as a deposit, a borrow, a swap or a vote, and never let two weeks pass with no activity.';
+  }
   function stepText(step) {
     var s = step.text + ' Cost: ' + step.cost + '. Time: ' + step.time + '.';
     if (s.length > 600) s = s.slice(0, 596) + '...';
@@ -103,7 +118,7 @@
     return [
       { text: 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline on paper.', cost: 'under $3 of gas for the first transaction', time: '5 minutes' },
       { text: actionFor(p, capital, chain), cost: '$' + capital + ' of capital and about $' + gas + ' of gas', time: '15 minutes to set up' },
-      { text: 'Do one qualifying action each week on ' + chain + ', such as a deposit, a borrow, a swap or a vote, and never let two weeks pass with no activity.', cost: 'about $2 of gas a week', time: '10 minutes a week' },
+      { text: weeklyActionFor(p, chain), cost: 'about $2 of gas a week', time: '10 minutes a week' },
       { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
       { text: "Each week, open the protocol's own points or rewards page from its official site and note your points; only ever claim from a link the protocol itself publishes.", cost: 'no fee to check, and never pay to claim', time: '10 minutes a week' },
       { text: 'Before adding more, withdraw a small amount first to confirm the exit works, and farm only with money you can afford to lose to a contract bug.', cost: 'one withdrawal fee of about $2', time: '10 minutes' },
@@ -190,7 +205,7 @@
       tr.appendChild(el('td', { text: String(rank) }));
       var nameCell = el('td');
       nameCell.appendChild(el('span', { class: 'name', text: r.name }));
-      if (watchlistSet[r.slug]) nameCell.appendChild(document.createTextNode(' ')).appendChild(el('span', { class: 'wl', text: 'WATCHLIST' }));
+      if (watchlistSet[r.slug]) nameCell.appendChild(el('div', { class: 'wl-row' }, el('span', { class: 'wl', text: 'WATCHLIST' })));
       nameCell.appendChild(el('div', { class: 'slug', text: r.slug }));
       tr.appendChild(nameCell);
       tr.appendChild(el('td', { text: r.category || '—' }));
