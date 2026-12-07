@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <p class="kicker">TOKEN RADAR · MODEL RADAR-2</p>
+      <h1>Protocols still waiting on a token, ranked by what one would be worth</h1>
+      <p class="sub" id="meta">Loading the sealed snapshot…</p>
+    </div>
+    <div class="top-stats" id="topstats"></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Views">
+    <button type="button" data-tab="board" class="active">Board</button>
+    <button type="button" data-tab="live">Live tokens</button>
+    <button type="button" data-tab="model">The model</button>
+  </nav>
+</header>
+<main>
+  <section id="view-board" class="view">
+    <div class="toolbar" id="toolbar">
+      <label class="field">Search
+        <input id="q" type="search" placeholder="Name or slug…" autocomplete="off">
+      </label>
+      <label class="field">Category
+        <select id="category"><option value="all">All categories</option></select>
+      </label>
+      <label class="field">Chain
+        <select id="chain"><option value="all">All chains</option></select>
+      </label>
+      <label class="check"><input id="watchlist" type="checkbox"> Watchlist only</label>
+      <label class="field">Sort by
+        <select id="sort">
+          <option value="implied">Implied value ↓</option>
+          <option value="tvl">TVL ↓</option>
+          <option value="growth">7-day change ↓</option>
+          <option value="age">Age ↓</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint" id="count"></p>
+    <div class="split">
+      <div class="table-wrap">
+        <table id="board">
+          <thead>
+            <tr>
+              <th data-sort="rank">#</th>
+              <th data-sort="name">Protocol</th>
+              <th data-sort="category">Category</th>
+              <th data-sort="chains">Chains</th>
+              <th data-sort="tvl" class="num">TVL</th>
+              <th data-sort="growth" class="num">7d</th>
+              <th data-sort="age" class="num">Age</th>
+              <th data-sort="implied" class="num">Implied</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <aside class="detail" id="detail" aria-live="polite"></aside>
+    </div>
+  </section>
+  <section id="view-live" class="view" hidden>
+    <p class="lede">These protocols already have a token that trades, so the board shows the market's own
+    value for them — never a model's. Their market-cap to TVL ratios are the comparables the model
+    prices the pre-token board with.</p>
+    <div class="table-wrap">
+      <table id="livetable">
+        <thead>
+          <tr>
+            <th>Protocol</th><th>Category</th><th>Chains</th>
+            <th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th><th class="num">7d</th>
+          </tr>
+        </thead>
+        <tbody id="liverows"></tbody>
+      </table>
+    </div>
+  </section>
+  <section id="view-model" class="view" hidden>
+    <div class="model-grid">
+      <div>
+        <h2>How an implied value is built</h2>
+        <p>Every number on the board comes from the snapshot alone — no name is ever special-cased,
+        and the page recomputes each row from the figures it carries, so the code and the board agree.</p>
+        <pre class="formula">implied = TVL × comparable × growth × maturity × breadth
+comparable = median mcap/TVL of live tokens in the category
+             (5+ peers, else the global median), clamped 0.05–1.50
+growth     = 1 + clamp(7d change, −60%, +120%) × 0.5
+maturity   = 0.6 + min(age, 1095d) / 1095 × 0.4   (unknown age: 365d)
+breadth    = 1 + 0.02 × min(chains − 1, 5)</pre>
+        <h2>Try the model yourself</h2>
+        <p>Move a weight and the board re-ranks from the same figures. The submitted board keeps the
+        weights above; this sandbox only shows what the model does.</p>
+        <div class="sandbox" id="sandbox"></div>
+      </div>
+      <div>
+        <h2>Category comparables</h2>
+        <p>What the market pays per dollar of TVL, by category, from the live-token protocols in the
+        snapshot. Thin categories fall back to the global median.</p>
+        <div class="table-wrap"><table id="comptable">
+          <thead><tr><th>Category</th><th class="num">Median mcap/TVL</th><th class="num">Peers</th></tr></thead>
+          <tbody id="comprows"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <p id="foot">Token Radar · model radar-2 · snapshot 2026-11-14 · implied values are this entry's own
+  claim, never a prediction that a token will be issued or when. Farm plans are a reader's checklist,
+  not financial advice.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
